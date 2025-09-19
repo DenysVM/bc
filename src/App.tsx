@@ -275,9 +275,9 @@ export default function App() {
                 <Heading size="sm" textTransform="uppercase" letterSpacing="wide" fontWeight="semibold" opacity={0.7}>
                   {t('contacts_header')}
                 </Heading>
-                <Wrap spacing={3}>
+                <Wrap spacing={3} w="full">
                   {CONTACT_LINKS.map(({ key, labelKey, href, icon, isExternal }) => (
-                    <WrapItem key={key}>
+                    <WrapItem key={key} w={{ base: 'full', sm: 'auto' }}>
                       <Button
                         as="a"
                         href={href}
