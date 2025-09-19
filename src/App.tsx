@@ -8,7 +8,6 @@ import {
   HStack,
   Icon,
   IconButton,
-  Link,
   Select,
   SimpleGrid,
   Stack,
@@ -43,6 +42,29 @@ type ProjectItem = {
 }
 
 const SERVICE_KEYS = ['services_item_build', 'services_item_support', 'services_item_extend', 'services_item_integration', 'services_item_audit'] as const
+
+const HERO_STACKS = [
+  {
+    key: 'frontend',
+    titleKey: 'hero_stack_frontend_title',
+    items: [
+      'hero_stack_frontend_item_react',
+      'hero_stack_frontend_item_typescript',
+      'hero_stack_frontend_item_ui',
+      'hero_stack_frontend_item_tooling',
+    ],
+  },
+  {
+    key: 'backend',
+    titleKey: 'hero_stack_backend_title',
+    items: [
+      'hero_stack_backend_item_node',
+      'hero_stack_backend_item_api',
+      'hero_stack_backend_item_database',
+      'hero_stack_backend_item_automation',
+    ],
+  },
+] as const
 
 const DEFAULT_LANGUAGE: LanguageOption = 'en'
 const TELEGRAM_LINK = 'https://t.me/+48571390808'
@@ -157,11 +179,38 @@ export default function App() {
 
       <Container as="main" maxW="4xl" py={{ base: 10, md: 16 }} flex="1 1 auto">
         <Stack spacing={10} w="full">
-          <VStack align="start" spacing={3} bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
-            <Heading size="3xl">{t('hero_heading')}</Heading>
-            <Text fontSize="xl" opacity={0.85}>{t('hero_role')}</Text>
-            <Text fontSize="lg" opacity={0.9}>{t('hero_sub')}</Text>
-          </VStack>
+          <Box bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
+            <Stack spacing={6} align="start">
+              <Stack spacing={3} align="start">
+                <Heading size="3xl">{t('hero_heading')}</Heading>
+                <Badge colorScheme="purple" borderRadius="full" px={3} py={1} fontSize="md">{t('hero_role')}</Badge>
+                <Text fontSize="lg" opacity={0.9}>{t('hero_sub')}</Text>
+                <Text fontSize="md" opacity={0.8}>{t('hero_stack_intro')}</Text>
+              </Stack>
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
+                {HERO_STACKS.map(({ key, titleKey, items }) => (
+                  <Stack
+                    key={key}
+                    spacing={3}
+                    bg={projectTileBg}
+                    borderRadius="md"
+                    borderWidth="1px"
+                    borderColor={borderColor}
+                    p={4}
+                    w="full"
+                  >
+                    <Heading size="sm">{t(titleKey)}</Heading>
+                    {items.map((itemKey) => (
+                      <HStack key={itemKey} align="start" spacing={3}>
+                        <CheckCircleIcon color="teal.400" boxSize={5} mt={1} />
+                        <Text>{t(itemKey)}</Text>
+                      </HStack>
+                    ))}
+                  </Stack>
+                ))}
+              </SimpleGrid>
+            </Stack>
+          </Box>
 
           <Box bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
             <VStack align="start" spacing={4}>
@@ -236,6 +285,7 @@ export default function App() {
                         rel={isExternal ? 'noopener noreferrer' : undefined}
                         {...ACTION_BUTTON_BASE_PROPS}
                         leftIcon={icon}
+                        w={{ base: 'full', sm: '13rem' }}
                         bg={contactButtonBg}
                         color={contactButtonColor}
                         borderWidth="1px"
@@ -274,7 +324,7 @@ export default function App() {
       </Container>
 
       <Container as="footer" maxW="4xl" py={6} opacity={0.8}>
-        <Text fontSize="sm">© {year} {t('name_full')}</Text>
+        <Text fontSize="sm">c {year} {t('name_full')}</Text>
       </Container>
     </Box>
   )
