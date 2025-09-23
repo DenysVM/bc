@@ -572,7 +572,7 @@ export default function App() {
       </Container>
 
       <Container as="footer" maxW="4xl" py={6} opacity={0.8}>
-        <Text fontSize="sm">c {year} {t('name_full')}</Text>
+        <Text fontSize="sm">&copy; {year} {t('name_full')}</Text>
       </Container>
 
       <Box
