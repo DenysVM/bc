@@ -1,14 +1,20 @@
-﻿import type { ChangeEvent, ReactElement } from 'react'
+﻿import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactElement } from 'react'
 import {
   Badge,
   Box,
   Button,
   Container,
+  Divider,
+  Drawer,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerOverlay,
   Heading,
   HStack,
   Icon,
   IconButton,
-  Select,
   SimpleGrid,
   Stack,
   StackDivider,
@@ -18,12 +24,30 @@ import {
   WrapItem,
   useColorMode,
   useColorModeValue,
+  useDisclosure,
 } from '@chakra-ui/react'
 import type { ButtonProps, IconProps } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircleIcon, EmailIcon, ExternalLinkIcon, MoonIcon, PhoneIcon, SunIcon } from '@chakra-ui/icons'
+import {
+  CheckCircleIcon,
+  ChevronUpIcon,
+  EmailIcon,
+  ExternalLinkIcon,
+  MoonIcon,
+  PhoneIcon,
+  SunIcon,
+} from '@chakra-ui/icons'
 
 const AVAILABLE_LANGUAGES = ['ru', 'uk', 'pl', 'en'] as const
+
+const NAV_SECTIONS = [
+  { id: 'hero', labelKey: 'nav_overview' },
+  { id: 'services', labelKey: 'nav_services' },
+  { id: 'projects', labelKey: 'nav_projects' },
+  { id: 'contacts', labelKey: 'nav_contacts' },
+] as const
+
+const NAV_SCROLL_DELAY_MS = 220
 
 type LanguageOption = (typeof AVAILABLE_LANGUAGES)[number]
 
@@ -124,6 +148,50 @@ const ACTION_BUTTON_BASE_PROPS: Partial<ButtonProps> = {
 
 const TELEGRAM_BG = 'linear-gradient(135deg, #37aee2 0%, #1e96c8 100%)'
 const TELEGRAM_BG_HOVER = 'linear-gradient(135deg, #2a9bd6 0%, #1c84b8 100%)'
+
+const AnimatedBurger = ({ isOpen }: { isOpen: boolean }) => {
+  const lineColor = useColorModeValue('gray.800', 'whiteAlpha.900')
+
+  return (
+    <Box position="relative" w="22px" h="18px" aria-hidden="true">
+      <Box
+        position="absolute"
+        left={0}
+        top={isOpen ? '8px' : '2px'}
+        w="full"
+        h="2px"
+        borderRadius="full"
+        bg={lineColor}
+        transform={isOpen ? 'rotate(45deg)' : 'none'}
+        transition="all 0.2s ease"
+      />
+      <Box
+        position="absolute"
+        left={0}
+        top="8px"
+        w="full"
+        h="2px"
+        borderRadius="full"
+        bg={lineColor}
+        opacity={isOpen ? 0 : 1}
+        transform={isOpen ? 'translateX(4px)' : 'none'}
+        transition="all 0.2s ease"
+      />
+      <Box
+        position="absolute"
+        left={0}
+        bottom={isOpen ? '8px' : '2px'}
+        w="full"
+        h="2px"
+        borderRadius="full"
+        bg={lineColor}
+        transform={isOpen ? 'rotate(-45deg)' : 'none'}
+        transition="all 0.2s ease"
+      />
+    </Box>
+  )
+}
+
 const TELEGRAM_BG_ACTIVE = 'linear-gradient(135deg, #1e96c8 0%, #1a76a8 100%)'
 
 const TelegramIcon = (props: IconProps) => (
@@ -138,6 +206,11 @@ const TelegramIcon = (props: IconProps) => (
 export default function App() {
   const { t, i18n } = useTranslation()
   const { colorMode, toggleColorMode } = useColorMode()
+  const { isOpen, onOpen, onClose } = useDisclosure()
+
+  const headerRef = useRef<HTMLDivElement | null>(null)
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true)
+
 
   const normalizedLanguage = (i18n.resolvedLanguage || i18n.language || DEFAULT_LANGUAGE).split('-')[0]
   const resolvedLanguage = AVAILABLE_LANGUAGES.find((language) => language === normalizedLanguage) ?? DEFAULT_LANGUAGE
@@ -150,42 +223,177 @@ export default function App() {
   const contactButtonBg = useColorModeValue('gray.100', 'whiteAlpha.200')
   const contactButtonHoverBg = useColorModeValue('gray.200', 'whiteAlpha.300')
   const contactButtonColor = useColorModeValue('gray.800', 'whiteAlpha.900')
+  const headerButtonHoverBg = colorMode === 'light' ? 'gray.100' : 'whiteAlpha.200'
+  const headerButtonActiveBg = colorMode === 'light' ? 'gray.200' : 'whiteAlpha.300'
 
-  const handleLanguageChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const nextLanguage = event.target.value as LanguageOption
-    i18n.changeLanguage(nextLanguage)
-  }
+  useEffect(() => {
+    const node = headerRef.current
+    if (!node) {
+      return
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      const [entry] = entries
+      setIsHeaderVisible(entry?.isIntersecting ?? false)
+    })
+
+    observer.observe(node)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
+
+
+  const handleLanguageChange = useCallback(
+    (nextLanguage: LanguageOption) => {
+      if (nextLanguage !== resolvedLanguage) {
+        i18n.changeLanguage(nextLanguage)
+      }
+    },
+    [i18n, resolvedLanguage]
+  )
+
+  const handleScrollTo = useCallback((sectionId: string) => {
+    if (typeof document === 'undefined') {
+      return
+    }
+
+    const target = document.getElementById(sectionId)
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [])
+
+  const handleNavClick = useCallback(
+    (sectionId: string) => {
+      onClose()
+
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => {
+          handleScrollTo(sectionId)
+        }, NAV_SCROLL_DELAY_MS)
+      } else {
+        handleScrollTo(sectionId)
+      }
+    },
+    [handleScrollTo, onClose]
+  )
+
+  const showBackToTop = !isHeaderVisible
 
   return (
     <Box minH="100dvh" display="flex" flexDir="column" bg={sectionBg}>
-      <Container as="header" maxW="4xl" py={4} display="flex" justifyContent="space-between" alignItems="center">
-        <HStack spacing={3}>
-          <Heading size="md">{t('name_initials')}</Heading>
-        </HStack>
-        <HStack spacing={2}>
-          <Select size="sm" w="auto" value={resolvedLanguage} onChange={handleLanguageChange}>
-            {AVAILABLE_LANGUAGES.map((language) => (
-              <option key={language} value={language}>{language.toUpperCase()}</option>
-            ))}
-          </Select>
-          <IconButton
-            aria-label={t('toggle_theme')}
-            size="sm"
-            onClick={toggleColorMode}
-            icon={colorMode === 'light' ? <MoonIcon /> : <SunIcon />}
-          />
-        </HStack>
+      <Container
+        as="header"
+        ref={headerRef}
+        maxW="4xl"
+        py={3}
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+      >
+        <Heading size="lg" fontWeight="bold" letterSpacing="tight">{t('name_initials')}</Heading>
+        <IconButton
+          aria-label={t('nav_open_menu')}
+          icon={<AnimatedBurger isOpen={isOpen} />}
+          variant="ghost"
+          size="md"
+          onClick={onOpen}
+          borderRadius="full"
+          boxShadow="md"
+          transition="all 0.2s ease"
+          _hover={{ transform: 'translateY(-1px)', boxShadow: 'lg', bg: headerButtonHoverBg }}
+          _active={{ transform: 'translateY(0)', boxShadow: 'md', bg: headerButtonActiveBg }}
+        />
       </Container>
 
-      <Container as="main" maxW="4xl" py={{ base: 10, md: 16 }} flex="1 1 auto">
+      <Drawer isOpen={isOpen} placement="right" onClose={onClose} size="xs">
+        <DrawerOverlay />
+        <DrawerContent>
+          <DrawerCloseButton />
+          <DrawerBody>
+            <VStack align="stretch" spacing={8} mt={4}>
+              <Stack spacing={3}>
+                <Text fontSize="sm" fontWeight="semibold" textTransform="uppercase" opacity={0.7}>
+                  {t('nav_sections_title')}
+                </Text>
+                <VStack align="stretch" spacing={2}>
+                  {NAV_SECTIONS.map(({ id, labelKey }) => (
+                    <Button key={id} variant="ghost" justifyContent="flex-start" onClick={() => handleNavClick(id)}>
+                      {t(labelKey)}
+                    </Button>
+                  ))}
+                </VStack>
+              </Stack>
+
+              <Divider />
+
+              <Stack spacing={3}>
+                <Text fontSize="sm" fontWeight="semibold" textTransform="uppercase" opacity={0.7}>
+                  {t('menu_language_title')}
+                </Text>
+                <Wrap spacing={2}>
+                  {AVAILABLE_LANGUAGES.map((language) => (
+                    <WrapItem key={language}>
+                      <Button
+                        size="sm"
+                        px={3}
+                        minW="auto"
+                        onClick={() => handleLanguageChange(language)}
+                        colorScheme={language === resolvedLanguage ? 'teal' : undefined}
+                        variant={language === resolvedLanguage ? 'solid' : 'ghost'}
+                      >
+                        {language.toUpperCase()}
+                      </Button>
+                    </WrapItem>
+                  ))}
+                </Wrap>
+              </Stack>
+
+              <Stack spacing={3}>
+                <Text fontSize="sm" fontWeight="semibold" textTransform="uppercase" opacity={0.7}>
+                  {t('menu_theme_title')}
+                </Text>
+                <IconButton
+                  aria-label={t('toggle_theme')}
+                  onClick={toggleColorMode}
+                  icon={colorMode === 'light' ? <MoonIcon /> : <SunIcon />}
+                  variant="outline"
+                  size="sm"
+                  borderRadius="full"
+                  alignSelf="flex-start"
+                />
+              </Stack>
+            </VStack>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+
+      <Container as="main" maxW="4xl" pt={{ base: 4, md: 6 }} pb={{ base: 10, md: 16 }} flex="1 1 auto">
         <Stack spacing={10} w="full">
-          <Box bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
+          <Box
+            id="hero"
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            p={{ base: 5, md: 7 }}
+            boxShadow="sm"
+            scrollMarginTop={{ base: '5rem', md: '6rem' }}
+          >
             <Stack spacing={6} align="start">
               <Stack spacing={3} align="start">
                 <Heading size="3xl">{t('hero_heading')}</Heading>
-                <Badge colorScheme="purple" borderRadius="full" px={3} py={1} fontSize="md">{t('hero_role')}</Badge>
-                <Text fontSize="lg" opacity={0.9}>{t('hero_sub')}</Text>
-                <Text fontSize="md" opacity={0.8}>{t('hero_stack_intro')}</Text>
+                <Badge colorScheme="purple" borderRadius="full" px={3} py={1} fontSize="md">
+                  {t('hero_role')}
+                </Badge>
+                <Text fontSize="lg" opacity={0.9}>
+                  {t('hero_sub')}
+                </Text>
+                <Text fontSize="md" opacity={0.8}>
+                  {t('hero_stack_intro')}
+                </Text>
               </Stack>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                 {HERO_STACKS.map(({ key, titleKey, items }) => (
@@ -212,13 +420,31 @@ export default function App() {
             </Stack>
           </Box>
 
-          <Box bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
+          <Box
+            id="services"
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            p={{ base: 5, md: 7 }}
+            boxShadow="sm"
+            scrollMarginTop={{ base: '5rem', md: '6rem' }}
+          >
             <VStack align="start" spacing={4}>
               <Heading size="md">{t('services_header')}</Heading>
               <Text opacity={0.85}>{t('services_intro')}</Text>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                 {SERVICE_KEYS.map((serviceKey) => (
-                  <HStack key={serviceKey} align="start" spacing={3} bg={projectTileBg} borderRadius="md" borderWidth="1px" borderColor={borderColor} p={4}>
+                  <HStack
+                    key={serviceKey}
+                    align="start"
+                    spacing={3}
+                    bg={projectTileBg}
+                    borderRadius="md"
+                    borderWidth="1px"
+                    borderColor={borderColor}
+                    p={4}
+                  >
                     <CheckCircleIcon color="teal.400" boxSize={5} mt={1} />
                     <Text>{t(serviceKey)}</Text>
                   </HStack>
@@ -227,7 +453,16 @@ export default function App() {
             </VStack>
           </Box>
 
-          <Box bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
+          <Box
+            id="projects"
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            p={{ base: 5, md: 7 }}
+            boxShadow="sm"
+            scrollMarginTop={{ base: '5rem', md: '6rem' }}
+          >
             <VStack align="start" spacing={6}>
               <VStack align="start" spacing={2}>
                 <Heading size="md">{t('projects_header')}</Heading>
@@ -247,9 +482,13 @@ export default function App() {
                   >
                     <HStack justify="space-between" align="start">
                       <Heading size="sm">{t(`project_${key}_name`)}</Heading>
-                      <Badge colorScheme={type === 'fullstack' ? 'purple' : 'blue'}>{t(`project_type_${type}`)}</Badge>
+                      <Badge colorScheme={type === 'fullstack' ? 'purple' : 'blue'}>
+                        {t(`project_type_${type}`)}
+                      </Badge>
                     </HStack>
-                    <Text fontSize="sm" opacity={0.8}>{t(`project_${key}_description`)}</Text>
+                    <Text fontSize="sm" opacity={0.8}>
+                      {t(`project_${key}_description`)}
+                    </Text>
                     <Button
                       as="a"
                       href={href}
@@ -269,7 +508,16 @@ export default function App() {
             </VStack>
           </Box>
 
-          <Box bg={cardBg} borderRadius="2xl" borderWidth="1px" borderColor={borderColor} p={{ base: 6, md: 8 }} boxShadow="sm">
+          <Box
+            id="contacts"
+            bg={cardBg}
+            borderRadius="2xl"
+            borderWidth="1px"
+            borderColor={borderColor}
+            p={{ base: 5, md: 7 }}
+            boxShadow="sm"
+            scrollMarginTop={{ base: '5rem', md: '6rem' }}
+          >
             <Stack spacing={6} divider={<StackDivider borderColor={borderColor} />}>
               <VStack align="start" spacing={3}>
                 <Heading size="sm" textTransform="uppercase" letterSpacing="wide" fontWeight="semibold" opacity={0.7}>
@@ -326,6 +574,26 @@ export default function App() {
       <Container as="footer" maxW="4xl" py={6} opacity={0.8}>
         <Text fontSize="sm">c {year} {t('name_full')}</Text>
       </Container>
+
+      <Box
+        position="fixed"
+        bottom={{ base: 6, md: 8 }}
+        right={{ base: 4, md: 8 }}
+        zIndex={20}
+        pointerEvents={showBackToTop ? 'auto' : 'none'}
+        opacity={showBackToTop ? 1 : 0}
+        transform={showBackToTop ? 'translateY(0)' : 'translateY(8px)'}
+        transition="all 0.2s ease"
+      >
+        <IconButton
+          aria-label={t('back_to_top')}
+          icon={<ChevronUpIcon />}
+          colorScheme="teal"
+          borderRadius="full"
+          boxShadow="lg"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        />
+      </Box>
     </Box>
   )
 }

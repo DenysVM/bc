@@ -48,7 +48,17 @@ const RESOURCES = {
       project_type_fullstack: 'Full-stack',
       project_type_landing: 'Landing',
       project_action_view: 'Открыть проект',
-      toggle_theme: 'Переключить тему'
+      toggle_theme: 'Переключить тему',
+      nav_overview: 'Обо мне',
+      nav_services: 'Услуги',
+      nav_projects: 'Проекты',
+      nav_contacts: 'Контакты',
+      nav_open_menu: 'Открыть меню',
+      nav_menu_title: 'Быстрый доступ',
+      nav_sections_title: 'Разделы',
+      menu_language_title: 'Язык',
+      menu_theme_title: 'Оформление',
+      back_to_top: 'Наверх',
     }
   },
   uk: {
@@ -95,7 +105,17 @@ const RESOURCES = {
       project_type_fullstack: 'Full-stack',
       project_type_landing: 'Landing',
       project_action_view: 'Відкрити проєкт',
-      toggle_theme: 'Змінити тему'
+      toggle_theme: 'Змінити тему',
+      nav_overview: 'Про мене',
+      nav_services: 'Послуги',
+      nav_projects: 'Проєкти',
+      nav_contacts: 'Контакти',
+      nav_open_menu: 'Відкрити меню',
+      nav_menu_title: 'Швидкі дії',
+      nav_sections_title: 'Розділи',
+      menu_language_title: 'Мова',
+      menu_theme_title: 'Тема',
+      back_to_top: 'Догори',
     }
   },
   pl: {
@@ -142,7 +162,17 @@ const RESOURCES = {
       project_type_fullstack: 'Full-stack',
       project_type_landing: 'Landing',
       project_action_view: 'Zobacz projekt',
-      toggle_theme: 'Przełącz motyw'
+      toggle_theme: 'Przełącz motyw',
+      nav_overview: 'O mnie',
+      nav_services: 'Usługi',
+      nav_projects: 'Projekty',
+      nav_contacts: 'Kontakt',
+      nav_open_menu: 'Otwórz menu',
+      nav_menu_title: 'Szybkie akcje',
+      nav_sections_title: 'Sekcje',
+      menu_language_title: 'Język',
+      menu_theme_title: 'Wygląd',
+      back_to_top: 'Do góry',
     }
   },
   en: {
@@ -189,7 +219,17 @@ const RESOURCES = {
       project_type_fullstack: 'Full-stack',
       project_type_landing: 'Landing',
       project_action_view: 'View project',
-      toggle_theme: 'Toggle theme'
+      toggle_theme: 'Toggle theme',
+      nav_overview: 'Overview',
+      nav_services: 'Services',
+      nav_projects: 'Projects',
+      nav_contacts: 'Contacts',
+      nav_open_menu: 'Open menu',
+      nav_menu_title: 'Quick actions',
+      nav_sections_title: 'Sections',
+      menu_language_title: 'Language',
+      menu_theme_title: 'Appearance',
+      back_to_top: 'Back to top',
     }
   }
 } as const satisfies Record<SupportedLanguage, { translation: Record<string, string> }>
